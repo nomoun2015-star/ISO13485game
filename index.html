@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MOLD 13485 〜射出成形工場長サバイバル〜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&family=DotGothic16&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-lang="ja">
+  <div class="crt-scanlines" aria-hidden="true"></div>
+
+  <div id="app" class="app-shell">
+    <!-- ========== タイトル画面 ========== -->
+    <section id="title-screen" class="screen active">
+      <div class="title-panel pixel-box">
+        <!-- 言語切替バー -->
+        <div class="lang-switcher" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang-switch="ja">🇯🇵 日本語</button>
+          <button class="lang-btn" data-lang-switch="en">🇺🇸 EN</button>
+          <button class="lang-btn" data-lang-switch="vi">🇻🇳 Tiếng Việt</button>
+        </div>
+
+        <div id="ui-title-badge" class="title-badge">MEDICAL INJECTION MOLDING SIM</div>
+        <h1 class="game-title">
+          <span class="title-en">MOLD 13485</span>
+          <span id="ui-title-jp" class="title-jp">射出成形工場長サバイバル</span>
+        </h1>
+        <p id="ui-title-sub" class="title-sub">〜いいかげん現場と医療機器ISOのはざまで〜</p>
+
+        <div class="title-cast">
+          <div class="cast-mini"><img src="assets/gen.jpg" alt="ゲンさん" /><span data-cast-name="gen">ゲンさん</span></div>
+          <div class="cast-mini"><img src="assets/charada.jpg" alt="チャラ田" /><span data-cast-name="charada">チャラ田</span></div>
+          <div class="cast-mini"><img src="assets/todoroki.jpg" alt="轟社長" /><span data-cast-name="todoroki">轟社長</span></div>
+          <div class="cast-mini"><img src="assets/yurui.jpg" alt="ユル井" /><span data-cast-name="yurui">ユル井</span></div>
+          <div class="cast-mini"><img src="assets/himuro.jpg" alt="氷室審査員" /><span data-cast-name="himuro">氷室</span></div>
+        </div>
+
+        <div class="title-rules">
+          <p id="ui-rule-1">▶ <strong>操作は2択（スワイプ / ボタン / ←→キー）だけ！</strong></p>
+          <p id="ui-rule-2">▶ <strong>品質・納期・利益・士気</strong>を守って30日生き残れ！</p>
+          <p id="ui-rule-3">▶ 甘い手抜きは<strong>時限爆弾</strong>になり、数日後や審査で炸裂するぞ！</p>
+        </div>
+
+        <div class="title-actions">
+          <button id="btn-start" class="pixel-btn primary big">▶ 工場長に就任する（START）</button>
+          <div class="title-sub-btns">
+            <button id="ui-btn-chars" class="pixel-btn secondary" data-modal="chars">👥 社員ファイル</button>
+            <button id="ui-btn-endings" class="pixel-btn secondary" data-modal="endings">💀 やらかし図鑑</button>
+            <button id="ui-btn-iso" class="pixel-btn secondary" data-modal="iso">📘 ISOメモ</button>
+            <button id="ui-btn-custom" class="pixel-btn secondary accent-real" data-modal="custom">📝 実話追加</button>
+          </div>
+        </div>
+
+        <div id="title-stats" class="title-stats"></div>
+      </div>
+    </section>
+
+    <!-- ========== メインゲーム画面 ========== -->
+    <section id="game-screen" class="screen">
+      <!-- ヘッダー：日数・リスク・言語・音 -->
+      <header class="hud-top pixel-box-sm">
+        <div class="day-counter">
+          <span class="day-label">DAY</span>
+          <span id="day-num" class="day-num">1</span>
+          <span id="day-goal" class="day-goal">/ 30</span>
+        </div>
+        <div id="bomb-indicator" class="bomb-indicator safe">
+          <span id="ui-bomb-label">💣 潜在リスク:</span>
+          <strong id="bomb-count">0</strong>
+        </div>
+        <div class="hud-controls">
+          <div class="lang-switcher compact" role="group" aria-label="Language">
+            <button class="lang-btn active" data-lang-switch="ja">JP</button>
+            <button class="lang-btn" data-lang-switch="en">EN</button>
+            <button class="lang-btn" data-lang-switch="vi">VI</button>
+          </div>
+          <button id="btn-mute" class="icon-btn" title="Sound ON/OFF">🔊</button>
+        </div>
+      </header>
+
+      <!-- 4つのゲージ -->
+      <div class="gauges-panel pixel-box-sm">
+        <div class="gauge-item" data-stat="quality">
+          <div class="gauge-head">
+            <span class="gauge-label">🛡️<span id="ui-stat-quality">品質</span></span>
+            <span class="gauge-val" id="val-quality">55</span>
+          </div>
+          <div class="gauge-track"><div class="gauge-fill quality" id="bar-quality"></div></div>
+          <span class="gauge-delta" id="delta-quality"></span>
+        </div>
+        <div class="gauge-item" data-stat="delivery">
+          <div class="gauge-head">
+            <span class="gauge-label">⏱️<span id="ui-stat-delivery">納期</span></span>
+            <span class="gauge-val" id="val-delivery">55</span>
+          </div>
+          <div class="gauge-track"><div class="gauge-fill delivery" id="bar-delivery"></div></div>
+          <span class="gauge-delta" id="delta-delivery"></span>
+        </div>
+        <div class="gauge-item" data-stat="profit">
+          <div class="gauge-head">
+            <span class="gauge-label">💰<span id="ui-stat-profit">利益</span></span>
+            <span class="gauge-val" id="val-profit">55</span>
+          </div>
+          <div class="gauge-track"><div class="gauge-fill profit" id="bar-profit"></div></div>
+          <span class="gauge-delta" id="delta-profit"></span>
+        </div>
+        <div class="gauge-item" data-stat="morale">
+          <div class="gauge-head">
+            <span class="gauge-label">🔥<span id="ui-stat-morale">士気</span></span>
+            <span class="gauge-val" id="val-morale">55</span>
+          </div>
+          <div class="gauge-track"><div class="gauge-fill morale" id="bar-morale"></div></div>
+          <span class="gauge-delta" id="delta-morale"></span>
+        </div>
+      </div>
+
+      <!-- メインカードエリア -->
+      <main class="stage-area">
+        <div id="card-wrapper" class="card-wrapper">
+          <article id="decision-card" class="decision-card pixel-box">
+            <!-- スワイプスタンプ -->
+            <div id="stamp-left" class="swipe-stamp left">◀ STOP</div>
+            <div id="stamp-right" class="swipe-stamp right">GO ▶</div>
+
+            <!-- カード上部：場所バッジ＆タグ -->
+            <div class="card-header">
+              <span id="card-location-badge" class="location-badge">🏭 射出成形現場</span>
+              <span id="card-tag" class="card-tag">成形条件</span>
+            </div>
+
+            <!-- ワイド16:9背景シーン＋ピクセル顔ウィンドウ -->
+            <div class="card-scene-stage">
+              <img id="card-bg" class="scene-bg" src="assets/bg_molding.jpg" alt="Location" draggable="false" />
+              <div class="scene-vignette" aria-hidden="true"></div>
+              <div id="real-banner" class="real-banner hidden">📌 実話エピソード</div>
+              <div id="audit-banner" class="audit-banner hidden">⚡ ISO 13485 定期審査 ⚡</div>
+
+              <div class="scene-char-dock">
+                <div class="char-avatar-frame">
+                  <img id="card-portrait" src="assets/gen.jpg" alt="Character" draggable="false" />
+                </div>
+                <div class="char-nameplate">
+                  <strong id="card-char-name">ゲンさん</strong>
+                  <span id="card-char-role" class="char-role">現場のベテラン先輩</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- セリフボックス -->
+            <div class="card-dialogue">
+              <p id="card-text">セリフがここに入ります。</p>
+            </div>
+
+            <!-- スワイプヒント -->
+            <div id="ui-swipe-hint" class="swipe-hint">← 左へスワイプ ／ 右へスワイプ →</div>
+          </article>
+        </div>
+
+        <!-- 選択結果パネル -->
+        <div id="result-panel" class="result-panel pixel-box hidden">
+          <div id="result-badge" class="result-badge">判断結果</div>
+          <div id="result-deltas" class="result-deltas"></div>
+          <p id="result-text" class="result-text"></p>
+          <div id="result-tip-box" class="result-tip-box">
+            <div class="tip-head">
+              <span id="ui-tip-head" class="tip-icon">💡 現場メモ</span>
+              <span id="result-clause" class="tip-clause">ISO 13485: 7.5.6</span>
+            </div>
+            <p id="result-tip" class="tip-body"></p>
+          </div>
+          <button id="btn-next-day" class="pixel-btn primary full">次の日へ進む ▶（Space / Enter）</button>
+        </div>
+      </main>
+
+      <!-- 2択アクションボタン -->
+      <div id="choice-buttons" class="choice-buttons">
+        <button id="btn-left" class="pixel-btn choice-left">
+          <span class="choice-dir">◀ LEFT</span>
+          <span id="label-left" class="choice-label">ダメ！止めて！</span>
+        </button>
+        <button id="btn-right" class="pixel-btn choice-right">
+          <span class="choice-dir">RIGHT ▶</span>
+          <span id="label-right" class="choice-label">OK！そのまま！</span>
+        </button>
+      </div>
+
+      <!-- 下部ナビゲーション -->
+      <footer class="hud-bottom">
+        <button id="ui-nav-chars" class="nav-btn" data-modal="chars">👥 社員</button>
+        <button id="ui-nav-endings" class="nav-btn" data-modal="endings">💀 図鑑</button>
+        <button id="ui-nav-iso" class="nav-btn" data-modal="iso">📘 ISOメモ</button>
+        <button id="ui-nav-custom" class="nav-btn" data-modal="custom">📝 実話</button>
+        <button id="btn-home" class="nav-btn">🏠 タイトル</button>
+      </footer>
+    </section>
+
+    <!-- ========== 時限爆弾炸裂オーバーレイ ========== -->
+    <div id="bomb-overlay" class="overlay hidden">
+      <div class="overlay-card bomb-card pixel-box">
+        <div id="ui-bomb-alert-bar" class="bomb-alert-bar">🚨 EMERGENCY RECALL / AUDIT ALERT 🚨</div>
+        <h2 id="ui-bomb-title" class="bomb-title">過去のツケが今、炸裂した！！</h2>
+        <div id="bomb-event-name" class="bomb-event-name"></div>
+        <p id="bomb-event-desc" class="bomb-event-desc"></p>
+        <div id="bomb-deltas" class="result-deltas"></div>
+        <div class="result-tip-box">
+          <div class="tip-head">
+            <span id="ui-bomb-lesson" class="tip-icon">📌 教訓</span>
+            <span id="bomb-clause" class="tip-clause"></span>
+          </div>
+          <p id="bomb-tip" class="tip-body"></p>
+        </div>
+        <button id="btn-bomb-ok" class="pixel-btn danger full">うわあああ！（現実を受け入れる）</button>
+      </div>
+    </div>
+
+    <!-- ========== エンディング（ゲームオーバー／クリア）画面 ========== -->
+    <div id="ending-overlay" class="overlay hidden">
+      <div class="overlay-card ending-card pixel-box">
+        <div id="ending-badge" class="ending-badge">💀 炎上No.01</div>
+        <h2 id="ending-title" class="ending-title">俺の勘が外れた日</h2>
+        <div id="ending-score-row" class="ending-score-row"></div>
+        <p id="ending-desc" class="ending-desc"></p>
+        <div class="result-tip-box">
+          <div class="tip-head">
+            <span id="ui-ending-iso-head" class="tip-icon">📘 今回のISO 13485ポイント</span>
+            <span id="ending-clause" class="tip-clause"></span>
+          </div>
+          <p id="ending-clause-desc" class="tip-body"></p>
+        </div>
+        <div class="ending-actions">
+          <button id="btn-endless" class="pixel-btn primary full hidden">🔥 エンドレスモードで続行！</button>
+          <button id="btn-retry" class="pixel-btn primary full">🔄 もう1回工場長をやる！</button>
+          <div class="title-sub-btns">
+            <button id="ui-btn-see-endings" class="pixel-btn secondary" data-modal="endings">💀 やらかし図鑑を見る</button>
+            <button id="btn-ending-title" class="pixel-btn secondary">🏠 タイトルへ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 汎用図鑑・実話エディターモーダル ========== -->
+    <div id="info-modal" class="overlay hidden">
+      <div class="overlay-card modal-card pixel-box">
+        <div class="modal-header">
+          <h2 id="modal-title">図鑑</h2>
+          <button id="btn-close-modal" class="icon-btn">✕</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="sound.js"></script>
+  <script src="i18n.js"></script>
+  <script src="custom_episodes.js"></script>
+  <script src="scenarios.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
